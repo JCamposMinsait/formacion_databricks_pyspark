@@ -276,4 +276,8 @@ for col, txt in [("factor_capacidad", "Energía real / energía máxima a potenc
 # MAGIC 2. Con `DESCRIBE HISTORY`, busca la versión de `silver_dim_turbina` de justo antes del MERGE y cuenta cuántas turbinas había en cada estado en esa versión.
 # MAGIC 3. Las 10 turbinas con peor rendimiento medio de entre las que tienen la vibración media por encima del percentil 90. En SQL, el percentil se saca con `percentile(columna, 0.9)`.
 # MAGIC 4. Las 5 subidas más bruscas de la temperatura media de la multiplicadora de una hora a la siguiente, sobre `silver_telemetria_wide`. Primero saca la media por turbina y hora con `date_trunc('hour', ts)`, y después la de la hora anterior de la misma turbina con `LAG(temp_media) OVER (PARTITION BY turbine_id ORDER BY hora)`. ¿Qué tienen en común las que salen arriba?
-# MAGIC 5. Guarda la historia del maestro como SCD tipo 2 en `dim_turbina_scd2`, con `valido_desde`, `valido_hasta` y `es_actual`, usando un MERGE con el extracto. El truco está en meter cada cambio dos veces en el `USING`, una para cerrar la versión vieja y otra para insertar la nueva.
+# MAGIC 5. Guarda la historia del maestro como SCD tipo 2: en vez de pisar el estado viejo, se cierra su fila y se añade otra con el nuevo.
+# MAGIC    - Crea `dim_turbina_scd2` a partir de `silver_dim_turbina` con todas en OPERATIVA (el estado de antes del extracto) y tres columnas más: `valido_desde`, `valido_hasta` a nulo y `es_actual` a true.
+# MAGIC    - Con un MERGE del extracto, cierra la fila actual de las turbinas cuyo estado cambia: `es_actual` a false y `valido_hasta` a `current_timestamp()`.
+# MAGIC    - Inserta las turbinas del extracto que se han quedado sin fila actual, con su estado nuevo.
+# MAGIC    - Mira cómo ha quedado WTG-0003.
