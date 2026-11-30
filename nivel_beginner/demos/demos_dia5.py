@@ -1,8 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Día 5: Del notebook al proyecto, gobierno y consumo
-# MAGIC
-# MAGIC Las celdas que solo tienen comentarios se escriben en clase. El resto ya está hecho: se ejecuta y se mira lo que pasa.
 
 # COMMAND ----------
 
