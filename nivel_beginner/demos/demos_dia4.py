@@ -72,7 +72,18 @@ display(dbutils.fs.ls(f"{DEMO_CK}/bronze"))   # lo que guarda el checkpoint
 
 # MAGIC %md
 # MAGIC ## 2. Un campo nuevo
-# MAGIC Si un día los ficheros traen un campo que no existía, Auto Loader para el stream y apunta la columna nueva en su esquema. Al relanzarlo, sigue con la columna ya incluida. Para un momento a propósito: así el cambio no pasa sin que nadie se entere.
+# MAGIC Si un día los ficheros traen un campo que no existía, lo que hace Auto Loader depende de la opción `cloudFiles.schemaEvolutionMode`:
+# MAGIC
+# MAGIC | Modo | El stream | La columna nueva |
+# MAGIC |---|---|---|
+# MAGIC | `addNewColumns` (por defecto) | Se para | Se añade al esquema. Al relanzarlo, sigue con ella |
+# MAGIC | `rescue` | Sigue | No se añade. Su valor se guarda en `_rescued_data` |
+# MAGIC | `failOnNewColumns` | Se para | No se añade. Sigue fallando hasta que alguien cambie el esquema o quite el fichero |
+# MAGIC | `none` | Sigue | Se ignora |
+# MAGIC
+# MAGIC Por defecto se para a propósito, para que el cambio no pase sin que nadie se entere. En un job con reintentos, el reintento lo relanza y sigue solo.
+# MAGIC
+# MAGIC Auto Loader añade además la columna `_rescued_data`. Si un valor no encaja en el tipo de su columna, por ejemplo `value` llega como `"n/a"` y la columna es DOUBLE, `value` se queda a nulo y el valor original se guarda en `_rescued_data`, en un JSON con el nombre del campo y el fichero del que viene. Así no se pierde ningún dato por el camino. Si todo encaja, `_rescued_data` está a nulo.
 
 # COMMAND ----------
 
@@ -106,9 +117,19 @@ print(dbutils.jobs.taskValues.get(taskKey="preparar", key="lecturas", debugValue
 
 # MAGIC %md
 # MAGIC ## 4. Un pipeline
-# MAGIC En un pipeline declarativo se escribe qué tablas hay y de dónde sale cada una. Databricks deduce el orden, crea las tablas, gestiona los checkpoints y lleva la cuenta de la calidad. Las **expectations** son reglas sobre los datos: unas solo avisan y otras descartan las filas que no las cumplen.
+# MAGIC En un pipeline declarativo se escribe qué tablas hay y de dónde sale cada una. Databricks deduce el orden, crea las tablas, gestiona los checkpoints y lleva la cuenta de la calidad.
 # MAGIC
-# MAGIC El código está en `pipeline_demo.py`, en esta carpeta: una Bronze con Auto Loader y una Silver con tres reglas.
+# MAGIC Las **expectations** son reglas sobre los datos. Se ponen encima de la tabla, y lo que pasa con las filas que no las cumplen depende de cuál se use:
+# MAGIC
+# MAGIC | Python | SQL | Fila que no cumple |
+# MAGIC |---|---|---|
+# MAGIC | `@dp.expect` | `CONSTRAINT nombre EXPECT (cond)` | Se escribe igual. Solo se cuenta |
+# MAGIC | `@dp.expect_or_drop` | `CONSTRAINT nombre EXPECT (cond) ON VIOLATION DROP ROW` | Se descarta y se cuenta |
+# MAGIC | `@dp.expect_or_fail` | `CONSTRAINT nombre EXPECT (cond) ON VIOLATION FAIL UPDATE` | La ejecución falla y la tabla no se actualiza |
+# MAGIC
+# MAGIC Para poner varias reglas de una vez están `expect_all`, `expect_all_or_drop` y `expect_all_or_fail`, que reciben un diccionario `{nombre: condición}`.
+# MAGIC
+# MAGIC El código está en `pipeline_demo.py`, en esta carpeta: una Bronze con Auto Loader y una Silver con tres reglas, dos que descartan y una que solo avisa.
 
 # COMMAND ----------
 
@@ -120,8 +141,7 @@ lote("lote_caliente", 8, n=1, extra={"value": 130.0})     # temperatura rara
 
 # COMMAND ----------
 
-# Lo normal es crear el pipeline desde Jobs & Pipelines, como en el lab 4c. Aquí se crea con el SDK
-# para no perder tiempo en la demo. Si ya existe de otra pasada, se actualiza.
+# Crea el pipeline a partir de pipeline_demo.py. Si ya existe de otra pasada, lo actualiza.
 import os, time
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.service.pipelines import PipelineLibrary, FileLibrary
@@ -151,7 +171,7 @@ while (estado := w.pipelines.get_update(pipeline_id=pipeline_id, update_id=updat
 print("Ejecución:", estado)
 if estado != "COMPLETED":
     raise Exception("El pipeline no ha terminado bien. Mira el error en el enlace de arriba. "
-                    "En la cuenta gratuita solo puede haber un pipeline activo: para el del lab 4c si está en marcha.")
+                    "En la cuenta gratuita solo puede haber un pipeline activo: si hay otro en marcha, páralo.")
 
 # COMMAND ----------
 
