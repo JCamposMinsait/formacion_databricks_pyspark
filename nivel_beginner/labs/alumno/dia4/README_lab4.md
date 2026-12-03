@@ -1,6 +1,6 @@
 # Lab 4c · El pipeline declarativo (~45 min)
 
-Es el mismo flujo del lab 4b, pero montado como pipeline. Tiene una Bronze con Auto Loader, una Silver con reglas de calidad y una Gold por turbina y minuto. El código está en `lab4c_pipeline.py` y no hay que tocarlo. El pipeline se crea y se ejecuta desde la interfaz.
+Es el mismo flujo del lab 4b, pero montado como pipeline. Tiene una Bronze con Auto Loader, una Silver con reglas de calidad y una Gold por turbina y minuto. El código está en `lab4c_pipeline.py` y no hay que tocarlo hasta el último reto. El pipeline se crea y se ejecuta desde la interfaz.
 
 Necesitas el simulador en marcha y la tabla `silver_dim_turbina` del lab 3. Si no la tienes, ejecuta `00_setup/ponerse_al_dia` eligiendo el día 4.
 
@@ -19,12 +19,10 @@ Necesitas el simulador en marcha y la tabla `silver_dim_turbina` del lab 3. Si n
 3. Vuelve a lanzarlo con el simulador en marcha: solo se procesa lo nuevo.
 
 ## 3 · Retos
-Van de menos a más. El último es para quien vaya sobrado.
+Van de menos a más.
 
 1. Mira qué hace **Full refresh** antes de pulsarlo. Recalcula todo desde cero.
 2. Pasa el pipeline a modo **Continuous** un par de minutos y vuelve a Triggered. En la cuenta gratuita el modo continuo gasta cuota.
-3. En un notebook, saca del `event_log` de `silver_telemetria` cuántas filas han pasado y cuántas se han descartado con cada regla, como en la demo. ¿Por qué no se descarta casi nada?
-4. Haz una copia de `lab4c_pipeline.py`, apunta el pipeline a la copia y añade a la Silver una regla que solo avise cuando el viento pase de 30 m/s. Búscala después en la pestaña de calidad.
-5. En la copia, añade una vista materializada `gold_alertas_temperatura` con la temperatura máxima de la multiplicadora de cada turbina, quedándote con las que pasan de 75 ºC. Se declara con `@dp.materialized_view`, como la Gold que ya hay. Debería salir WTG-0013.
+3. Añade a la Silver de `lab4c_pipeline.py` una regla que solo avise cuando el viento pase de 30 m/s. Vuelve a lanzar el pipeline y busca la regla en la pestaña de calidad.
 
 > En la cuenta gratuita solo puede haber un pipeline activo a la vez. Al terminar, déjalo parado.

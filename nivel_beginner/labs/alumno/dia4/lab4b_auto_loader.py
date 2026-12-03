@@ -135,5 +135,4 @@ display(spark.table(t("bronze_telemetria_stream")).groupBy("signal").count())
 # MAGIC 1. ¿Cuántas filas trae cada fichero cargado? Agrupa por `_source_file`. Todos deberían traer 1.200 lecturas, 240 turbinas por 5 señales.
 # MAGIC 2. Carga los mismos ficheros en otra tabla, `reto_bronze_copia`, con un checkpoint y una ruta de esquema nuevos. Copia la función `cargar` y cambia esas tres cosas. ¿Por qué entra todo de golpe?
 # MAGIC 3. Repite la carga con un esquema fijo y el modo `rescue` (`cloudFiles.schemaEvolutionMode`). ¿Dónde acaba `firmware_build`?
-# MAGIC 4. Una tabla con la última lectura de temperatura de cada turbina, actualizada con `foreachBatch` y un MERGE en cada lote. Dentro de la función, la tabla se abre con `DeltaTable.forName(lote.sparkSession, tabla)`. En serverless hay que usar la sesión del lote, no `spark`.
-# MAGIC 5. Una Gold en streaming con la temperatura máxima por turbina y minuto, con `F.window("ts", "1 minute")`, un watermark de 2 minutos (`withWatermark`) y `outputMode("append")`. Solo salen los minutos que el watermark ya ha cerrado. ¿Por qué?
+# MAGIC 4. Una Gold en streaming con la temperatura máxima por turbina y minuto, con `F.window("ts", "1 minute")`, un watermark de 2 minutos (`withWatermark`) y `outputMode("append")`. Solo salen los minutos que el watermark ya ha cerrado. ¿Por qué?

@@ -46,10 +46,12 @@ ORDER BY period_start_time DESC;
 Menú `⋮` del job → **View as code** (YAML). Ese YAML es casi lo mismo que pondremos el viernes en el bundle.
 
 ## Retos
-Van de menos a más. El último es para quien vaya sobrado.
+Van de menos a más.
 
-1. (Examen) ¿Qué diferencia hay entre los parámetros de job y los de tarea? ¿Qué pasa si los dos definen el mismo nombre?
-2. Añade al final una tarea `resumen` con un notebook nuevo que escriba cuántas alertas ha habido, leyendo el task value `n_alertas` de `procesar`. Tiene que ejecutarse por las dos ramas de la condición. Prueba qué opción de **Run if dependencies** hace falta.
-3. Haz que `resumen` guarde además una fila por ejecución en la tabla `job_historico`, con la zona, el número de alertas y la hora. Lanza el job tres veces con zonas distintas y consulta la tabla.
-4. Añade una tarea de tipo **Pipeline** que lance el pipeline del lab 4c antes de `procesar`.
-5. Añade una tarea **For each**, `revisar_parques`, que dependa de `configurar` y recorra la lista de parques (`{{tasks.configurar.values.parques}}`). En cada vuelta tiene que lanzar un notebook nuevo que enseñe la temperatura máxima de cada turbina de ese parque, con varios parques a la vez.
+1. Añade al final una tarea `resumen` con un notebook nuevo que escriba cuántas alertas ha habido, leyendo el task value `n_alertas` de `procesar`. Tiene que ejecutarse por las dos ramas de la condición. Prueba qué opción de **Run if dependencies** hace falta.
+2. Haz que `resumen` guarde además una fila por ejecución en la tabla `job_historico`, con la zona, el número de alertas y la hora. Lanza el job tres veces con zonas distintas y consulta la tabla.
+3. Haz que el job lance el pipeline del lab 4c antes de `procesar`. Un job no solo ejecuta notebooks: también puede lanzar un pipeline y esperar a que termine.
+   1. Comprueba que el pipeline `telemetria-<tu usuario>` está parado. En la cuenta gratuita solo puede haber un pipeline activo a la vez.
+   2. En el job, **Add task** y elige el tipo **Pipeline**. Task key: `refrescar_pipeline`. En *Pipeline*, elige `telemetria-<tu usuario>`. En *Depends on*, pon `configurar`.
+   3. Abre la tarea `procesar` y cambia su dependencia: quita `configurar` y pon `refrescar_pipeline`.
+   4. **Run now**. En el grafo, `procesar` espera a que acabe el pipeline. Si pinchas en `refrescar_pipeline`, llegas a la ejecución del pipeline con su grafo de tablas.
