@@ -44,7 +44,7 @@
 # MAGIC -- Tres cambios, cada uno en su sentencia:
 # MAGIC -- WTG-0003 pasa a MANTENIMIENTO, WTG-0002 se borra y entra WTG-0004 OPERATIVA 4200.
 # MAGIC -- Después enseña la tabla ordenada por turbine_id.
-# MAGIC UPDATE demo_delta SET status = 'MANTENIMIENTO' WHERE turbine_id = 'WTG-0003';
+# MAGIC UPDATE demo_delta SET estado = 'MANTENIMIENTO' WHERE turbine_id = 'WTG-0003';
 # MAGIC DELETE FROM demo_delta WHERE turbine_id = 'WTG-0002';
 # MAGIC INSERT INTO demo_delta VALUES ('WTG-0004', 'OPERATIVA', 4200);
 # MAGIC SELECT * FROM demo_delta ORDER BY turbine_id
