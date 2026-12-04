@@ -11,14 +11,14 @@ Cada lab tiene dos versiones:
 | 2 | `dia2/lab2a_pyspark_paso_a_paso` → `lab2b_rendimiento_basico` | 2 h |
 | 3 | `dia3/lab3_delta_medallion` | 2 h |
 | 4 | `dia4/lab4a_simulador` → `lab4b_auto_loader` → `lab4c_pipeline` (guía `README_lab4.md`) → `lab4d_job` (guía `README_lab4d.md`) | 2 h |
-| 5 | `dia5/lab5a_proyecto_ci.md` (con la carpeta `proyecto_eolica`) → `lab5b_gobierno_consumo` | 2 h |
+| 5 | `dia5/lab5a_modulo_wheel_bundle.md` (con la carpeta `proyecto_eolica`) → `lab5b_gobierno_consumo` | 2 h |
 
 ## Lo que deja cada día
 - **Día 1:** `bronze_telemetria`, la tabla de la que parte todo.
 - **Día 2:** nada obligatorio. Es práctica sobre la Bronze.
 - **Día 3:** el maestro `silver_dim_turbina`, `silver_telemetria`, `silver_cuarentena` y las Gold `gold_kpi_turbina_dia` y `gold_kpi_parque_dia`.
 - **Día 4:** `bronze_telemetria_stream`, el pipeline (en el esquema `eolica_<usuario>_pipeline`) y el job.
-- **Día 5:** permisos, un dashboard y un Genie space sobre la Gold, y el proyecto en GitHub con su CI.
+- **Día 5:** el proyecto en GitHub, con su paquete, sus wheels en `landing/wheels` y el job del bundle, que crea `silver_potencia_mw`. Además, permisos, un dashboard y un Genie space sobre la Gold.
 
 Si alguien se pierde un día, `00_setup/ponerse_al_dia` le crea lo que le falte eligiendo el día en el que empieza.
 

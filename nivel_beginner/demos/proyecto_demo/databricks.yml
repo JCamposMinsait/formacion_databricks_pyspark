@@ -1,0 +1,39 @@
+# El bundle de la demo: un job que ejecuta la wheel eolica_demo.
+bundle:
+  name: proyecto_demo
+
+variables:
+  catalogo:
+    default: formacion
+  esquema:
+    description: El esquema personal, eolica_<usuario>. Lo rellena el target
+  version:
+    description: Versión de la wheel que usa el job
+    default: "0.1.0"
+
+resources:
+  jobs:
+    demo_wheel:
+      name: demo-limpieza-wheel
+      tasks:
+        - task_key: limpiar
+          environment_key: entorno
+          python_wheel_task:
+            package_name: eolica_demo
+            entry_point: limpiar              # el de [project.scripts] en pyproject.toml
+            named_parameters:
+              catalogo: ${var.catalogo}
+              esquema: ${var.esquema}
+      environments:
+        - environment_key: entorno
+          spec:
+            environment_version: "2"
+            dependencies:
+              - /Volumes/${var.catalogo}/${var.esquema}/landing/demo_wheels/eolica_demo-${var.version}-py3-none-any.whl
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      esquema: eolica_${workspace.current_user.short_name}   # tu usuario, como en 00_config

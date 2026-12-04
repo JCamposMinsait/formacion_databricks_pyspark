@@ -1,25 +1,41 @@
-# Bundle del proyecto: describe qué se despliega en Databricks.
-# El workspace y el token no van aquí: los pone la CD con los secretos del repositorio.
+# El bundle del proyecto: el job que ejecuta tu wheel. Completa lo que está marcado con ___.
 bundle:
   name: proyecto_eolica
 
 variables:
   catalogo:
-    description: Catálogo donde está vuestra tabla bronze_telemetria
+    description: Tu catálogo
     default: formacion
+  esquema:
+    description: Tu esquema, eolica_<tu_usuario>. Lo rellena el target dev
+  version_eolica:
+    description: Versión de la wheel que ejecuta el job
+    default: "___"
 
 resources:
   jobs:
     limpieza_eolica:
       name: limpieza-eolica
       tasks:
-        - task_key: usar_modulo
-          notebook_task:
-            notebook_path: ./notebooks/usar_modulo.py
-            base_parameters:
+        - task_key: limpiar
+          environment_key: entorno
+          python_wheel_task:
+            package_name: eolica
+            entry_point: ___                # el nombre que tiene la función en [project.scripts] de pyproject.toml
+            named_parameters:
               catalogo: ${var.catalogo}
+              esquema: ${var.esquema}
+      environments:
+        - environment_key: entorno
+          spec:
+            environment_version: "2"
+            dependencies:
+              - /Volumes/${var.catalogo}/${var.esquema}/landing/wheels/eolica-${var.version_eolica}-py3-none-any.whl
 
 targets:
   dev:
     mode: development
     default: true
+    variables:
+      # eolica_ y tu usuario. Si no coincide con el esquema que imprime 2_construir_wheel, escríbelo aquí a mano
+      esquema: eolica_${workspace.current_user.short_name}

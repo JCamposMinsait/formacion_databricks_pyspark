@@ -35,13 +35,13 @@ print("Tablas Gold listas")
 
 # MAGIC %md
 # MAGIC ## 1. Del notebook al módulo
-# MAGIC La lógica que se repite sale del notebook a un fichero `.py` con funciones. Así se importa desde cualquier notebook o job, se revisa en Git como cualquier código y, sobre todo, se puede probar con un test automático. `utilidades_demo.py`, en esta carpeta, tiene una función que quita duplicados y convierte el -9999 en nulo.
+# MAGIC La lógica que se repite sale del notebook a un fichero `.py` con funciones. Así se importa desde cualquier notebook o job, se revisa en Git como cualquier código y, sobre todo, se puede probar con un test automático. En `proyecto_demo/src/eolica_demo/limpieza.py` hay una función que quita duplicados y convierte el -9999 en nulo.
 
 # COMMAND ----------
 
 import os, sys
-sys.path.append(os.getcwd())                       # la carpeta del notebook, donde está utilidades_demo.py
-from utilidades_demo import limpiar_lecturas
+sys.path.append(os.path.abspath("proyecto_demo/src"))       # la carpeta src del proyecto, al lado de este notebook
+from eolica_demo.limpieza import limpiar_lecturas
 
 lecturas = spark.createDataFrame([
     ("WTG-0001", "2026-11-02 10:00:00", "power_kw", 3200.0),
@@ -59,6 +59,91 @@ display(limpiar_lecturas(lecturas))
 
 # Escribe el DataFrame esperado: WTG-0001 una sola vez con 3200 y WTG-0002 con value nulo (mismas columnas que lecturas).
 # Compáralo con limpiar_lecturas(lecturas) usando assertDataFrameEqual (de pyspark.testing).
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 2. Los tests en cada cambio: la CI
+# MAGIC El mismo test está en `proyecto_demo/tests/test_limpieza.py`. En este repositorio, GitHub Actions lo pasa con pytest en cada Pull Request que cambia `proyecto_demo`, en una máquina de GitHub con Spark local. Si falla, la Pull Request sale en rojo y se ve antes de que el cambio llegue a `main`.
+# MAGIC
+# MAGIC Para verlo, desde el Git folder: una rama nueva, un cambio que rompe la función (el `-9999` pasa a ser `-999`), Commit & Push y una Pull Request en GitHub.
+# MAGIC
+# MAGIC | Palabra | Qué es |
+# MAGIC |---|---|
+# MAGIC | Rama | Una línea de trabajo aparte. Lo que cambias en ella no toca `main` |
+# MAGIC | Commit | Guardar un cambio en Git, con un mensaje que dice qué has hecho |
+# MAGIC | Push | Subir tus commits a GitHub |
+# MAGIC | Pull Request | Pedir que el cambio de tu rama entre en `main`. Ahí se revisa y se pasan los tests |
+# MAGIC | Check | Cada comprobación automática de la Pull Request. Verde si pasa, rojo si falla |
+# MAGIC | Merge | Meter el cambio en `main` |
+# MAGIC
+# MAGIC El fichero que dice qué hace GitHub está en `.github/workflows/tests_demo.yml`, en la raíz del repositorio.
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 3. Del módulo a la wheel, y la wheel en un job
+# MAGIC Una wheel es el paquete metido en un fichero `.whl` que se instala con pip, como pandas, pero con nuestras funciones. `proyecto_demo/pyproject.toml` dice cómo se llama el paquete, de dónde sale la versión (`__version__`, en `src/eolica_demo/__init__.py`) y qué función llama el job (`[project.scripts]`).
+# MAGIC
+# MAGIC Cada wheel lleva su versión en el nombre del fichero, y una versión ya publicada no se cambia: si el código cambia, la versión también. Así se sabe qué código está corriendo y se puede volver a la anterior.
+# MAGIC
+# MAGIC | Parte de la versión | Cuándo se sube | Ejemplo |
+# MAGIC |---|---|---|
+# MAGIC | Parche: 0.1.**1** | Se corrige un fallo y todo lo demás sigue igual | `limpiar_lecturas` dejaba pasar algún -9999 |
+# MAGIC | Menor: 0.**2**.0 | Se añade algo y lo que había sigue funcionando igual | Una función nueva |
+# MAGIC | Mayor: **1**.0.0 | Cambia algo que obliga a tocar el código que usa el paquete | Una función cambia de nombre o pide otro parámetro |
+# MAGIC
+# MAGIC La celda siguiente construye la wheel con pip y la deja en el volume. Si esa versión ya está, no la sobrescribe.
+
+# COMMAND ----------
+
+import glob, shutil, subprocess
+
+proyecto = os.path.abspath("proyecto_demo")
+trabajo = "/tmp/construir_demo"
+destino = f"{RUTA_VOL}/demo_wheels"
+
+shutil.rmtree(trabajo, ignore_errors=True)
+shutil.copytree(proyecto, trabajo, ignore=shutil.ignore_patterns("tests", "__pycache__", ".databricks"))
+r = subprocess.run([sys.executable, "-m", "pip", "wheel", trabajo, "--no-deps", "-w", f"{trabajo}/dist"],
+                   capture_output=True, text=True)
+if r.returncode != 0:
+    print(r.stdout[-3000:], r.stderr[-3000:])
+    raise RuntimeError("No se ha podido construir la wheel")
+
+nombre = os.path.basename(glob.glob(f"{trabajo}/dist/*.whl")[0])
+os.makedirs(destino, exist_ok=True)
+if os.path.exists(f"{destino}/{nombre}"):
+    raise RuntimeError(f"{nombre} ya está en el volume. Para una wheel nueva, sube la versión en __init__.py")
+shutil.copy(f"{trabajo}/dist/{nombre}", destino)
+print("Wheel:", f"{destino}/{nombre}")
+print(f"Catálogo {CATALOGO}, esquema {ESQUEMA}: los mismos que pone databricks.yml")
+
+# COMMAND ----------
+
+# Instala la wheel que acaba de imprimir la celda anterior con %pip install y la ruta completa.
+
+# COMMAND ----------
+
+# Enseña con %pip show qué versión de eolica_demo ha quedado instalada y dónde.
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC La wheel la usa un job. `proyecto_demo/databricks.yml` es un bundle: describe un job con una tarea `python_wheel_task`, que instala la wheel y llama a la función `limpiar` con el catálogo y el esquema como parámetros. En serverless la wheel se declara en el entorno de la tarea (`environments`), con su ruta en el volume. La versión es una variable, así que cambiar de versión es cambiar un número.
+# MAGIC
+# MAGIC | Parte de `databricks.yml` | Qué dice |
+# MAGIC |---|---|
+# MAGIC | `bundle` | El nombre del proyecto |
+# MAGIC | `variables` | Lo que cambia de un sitio a otro: catálogo, esquema y versión de la wheel |
+# MAGIC | `resources` | Lo que se despliega. Aquí, un job con una tarea |
+# MAGIC | `targets` | Los entornos. `dev`, en modo development, pone tu usuario delante del nombre de todo lo que despliega |
+# MAGIC
+# MAGIC Se despliega desde el Git folder, con el panel de despliegues del bundle, y el job sale en Jobs & Pipelines como `[dev tu_usuario] demo-limpieza-wheel`. Al ejecutarlo crea `demo_silver_wheel`.
+
+# COMMAND ----------
+
+display(spark.table(t("demo_silver_wheel")).limit(10))
 
 # COMMAND ----------
 

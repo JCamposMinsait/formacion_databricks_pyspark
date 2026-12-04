@@ -28,7 +28,10 @@ LIMPIEZA = {
         "tablas": ["demo_stream_bronze"],
         "rutas": ["demo_stream_in", "_demo_ck", "_demo_schema"],
     },
-    "5": {},
+    "5": {
+        "tablas": ["demo_silver_wheel"],
+        "rutas": ["demo_wheels"],
+    },
 }
 
 # demo_telemetria la regeneran los días 1 y 2 en su preparación. Solo se borra con "todos".

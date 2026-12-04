@@ -1,0 +1,21 @@
+# Describe el paquete: cómo se llama, qué versión tiene y cómo se construye la wheel.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eolica"
+dynamic = ["version"]                 # la versión se lee de src/eolica/__init__.py
+description = "Limpieza de la telemetría de los aerogeneradores"
+requires-python = ">=3.10"
+# pyspark no va en dependencias: ya lo trae Databricks
+
+# El punto de entrada que llama el job: limpiar es la función limpiar() de eolica/main.py
+[project.scripts]
+limpiar = "eolica.main:limpiar"
+
+[tool.setuptools.dynamic]
+version = { attr = "eolica.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

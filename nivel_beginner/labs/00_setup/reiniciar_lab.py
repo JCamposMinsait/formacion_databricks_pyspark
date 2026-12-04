@@ -33,14 +33,16 @@ LAB = {
     "4": {"tablas": ["reto_gold_minuto", "reto_bronze_copia", "reto_bronze_rescue", "bronze_telemetria_stream",
                      "job_alertas_temperatura", "job_historico"],
           "rutas": [RUTA_CHECKPOINT, RUTA_SCHEMAS]},
-    "5": {"tablas": ["gold_parques", "gold_ubicacion_parques", "permisos_operador"],
+    "5": {"tablas": ["resumen_potencia", "silver_potencia_mw", "gold_parques", "gold_ubicacion_parques", "permisos_operador"],
+          "rutas": [f"{RUTA_VOL}/wheels"],
           "funciones": ["rf_operador", "cm_coordenada"]},
 }
 
 A_MANO = {
     "4": "Borra el pipeline telemetria-<tu_usuario> (Jobs & Pipelines, menú de los tres puntos, Delete): con él se borran sus tablas "
          f"del esquema {ESQUEMA_PIPELINE}. Borra también el job alertas-temperatura-<tu_usuario>.",
-    "5": "El repositorio de GitHub y su Git folder se borran a mano. Si desplegaste el bundle: databricks bundle destroy -t dev",
+    "5": "El repositorio de GitHub y su Git folder se borran a mano. El job [dev tu_usuario] limpieza-eolica se borra "
+         "en Jobs & Pipelines o con databricks bundle destroy -t dev.",
 }
 
 

@@ -1,4 +1,4 @@
-"""Funciones de la demo del día 5: lógica sacada del notebook a un módulo que se puede probar."""
+"""Funciones de limpieza de la telemetría. Reciben un DataFrame y devuelven otro, así que se pueden probar."""
 from pyspark.sql import DataFrame, functions as F
 
 
