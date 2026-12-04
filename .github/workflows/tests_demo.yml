@@ -24,6 +24,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Instalar pyspark y pytest
-        run: pip install pyspark==3.5.3 pytest==8.3.4
+        # pandas y pyarrow porque assertDataFrameEqual (pyspark.testing) los necesita. En Databricks ya vienen.
+        run: pip install pyspark==3.5.3 pytest==8.3.4 pandas==2.2.3 pyarrow==17.0.0 "numpy<2"
       - name: Pasar los tests
         run: pytest -v
