@@ -5,4 +5,4 @@ from pyspark.sql import DataFrame, functions as F
 def limpiar_lecturas(df: DataFrame) -> DataFrame:
     """Quita lecturas duplicadas y convierte el -9999 del sensor en nulo."""
     return (df.dropDuplicates(["turbine_id", "ts", "signal"])
-              .withColumn("value", F.when(F.col("value") != -9999, F.col("value"))))
+              .withColumn("value", F.when(F.col("value") != -999, F.col("value"))))
