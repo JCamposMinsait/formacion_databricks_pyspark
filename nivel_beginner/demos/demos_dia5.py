@@ -97,7 +97,10 @@ display(limpiar_lecturas(lecturas))
 
 # COMMAND ----------
 
-import glob, shutil, subprocess
+import glob, os, shutil, subprocess, sys
+
+if "RUTA_VOL" not in globals():
+    raise RuntimeError("Falta la configuración: ejecuta antes las celdas de arriba, desde 00_config")
 
 proyecto = os.path.abspath("proyecto_demo")
 trabajo = "/tmp/construir_demo"

@@ -111,7 +111,10 @@ print("Test superado")
 
 # COMMAND ----------
 
-import glob, shutil, subprocess
+import glob, os, shutil, subprocess, sys
+
+if "RUTA_VOL" not in globals():
+    raise RuntimeError("Falta la configuración: ejecuta antes las celdas de arriba, desde 00_config")
 
 proyecto = os.path.abspath("../proyecto_demo")
 trabajo = "/tmp/construir_demo"
@@ -132,6 +135,8 @@ if os.path.exists(f"{destino}/{nombre}"):
 shutil.copy(f"{trabajo}/dist/{nombre}", destino)
 print("Wheel:", f"{destino}/{nombre}")
 print(f"Catálogo {CATALOGO}, esquema {ESQUEMA}: los mismos que pone databricks.yml")
+# Los imports y la comprobación de RUTA_VOL están aquí porque, si la sesión se reinicia (al cambiar de rama en el
+# Git folder o tras un rato parada), se pierde todo lo de arriba y hay que volver a ejecutar desde 00_config.
 # Se construye en /tmp, una copia, para no llenar el Git folder de carpetas build/ que acabarían en un commit.
 # pip wheel lee pyproject.toml y deja el .whl en dist/. --no-deps porque el paquete no tiene dependencias que bajar.
 # La versión va en el nombre del fichero: eolica_demo-0.1.0-py3-none-any.whl. py3-none-any quiere decir que vale para
