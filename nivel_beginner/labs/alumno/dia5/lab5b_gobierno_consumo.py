@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC Duración: 1 h aproximadamente.
 # MAGIC
-# MAGIC Vamos a dar permisos sobre la Gold, ver de dónde sale cada dato y dejarla lista para negocio con un dashboard y un Genie space.
+# MAGIC Vamos a dar permisos sobre la Gold, ver de dónde sale cada dato y dejarla lista para negocio con un dashboard y un Genie Agent.
 # MAGIC
 # MAGIC > Necesitas las tablas Gold del lab 3. Si no las tienes, ejecuta `00_setup/ponerse_al_dia` eligiendo el día 5.
 # MAGIC
@@ -23,13 +23,19 @@ GRUPO = "account users"     # en la cuenta gratuita no hay grupos propios: este 
 # MAGIC %md
 # MAGIC ## 1 · Permisos
 # MAGIC Para leer una tabla hacen falta tres permisos: USE CATALOG, USE SCHEMA y SELECT. Se dan a grupos, nunca a personas sueltas.
+# MAGIC
+# MAGIC Si alguno falla, la celda lo dice y sigue con los demás. Puede pasar con USE CATALOG si el catálogo no es tuyo.
 
 # COMMAND ----------
 
 for sentencia in [f"GRANT USE CATALOG ON CATALOG {CATALOGO} TO `{GRUPO}`",
                   f"GRANT USE SCHEMA ON SCHEMA {CATALOGO}.{ESQUEMA} TO `{GRUPO}`",
                   f"GRANT SELECT ON TABLE {t('gold_kpi_parque_dia')} TO `{GRUPO}`"]:
-    spark.sql(sentencia)
+    try:
+        spark.sql(sentencia)
+        print("ok   ", sentencia)
+    except Exception as e:
+        print("falla", sentencia, "\n      ", str(e).splitlines()[0][:150])
 display(spark.sql(f"SHOW GRANTS ON TABLE {t('gold_kpi_parque_dia')}"))
 
 # COMMAND ----------
@@ -99,11 +105,11 @@ display(spark.sql(consulta))
 
 # MAGIC %md
 # MAGIC ## 4 · Genie
-# MAGIC Un Genie space contesta preguntas en lenguaje natural sobre tus tablas. Acierta más con pocas tablas, bien comentadas y con instrucciones.
+# MAGIC Un Genie Agent (hasta hace poco, Genie space) contesta preguntas en lenguaje natural sobre tus tablas. Acierta más con pocas tablas, bien comentadas y con instrucciones.
 # MAGIC
-# MAGIC 1. **Genie → New**. Añade las tablas que escribe la celda siguiente.
-# MAGIC 2. En **Instructions**, pega las instrucciones.
-# MAGIC 3. Pregunta, por ejemplo: *¿Qué parque produjo más energía el último día?* y mira el SQL que genera.
+# MAGIC 1. En la barra lateral, **Genie Agents → New**. Elige las tablas que escribe la celda siguiente y pulsa **Create**. A la derecha se abre Genie Code, un asistente que te va preguntando. Puedes cerrarlo.
+# MAGIC 2. En **Configure → Instructions**, pega las instrucciones.
+# MAGIC 3. En **Chat**, pregunta, por ejemplo: *¿Qué parque produjo más energía el último día?* y mira el SQL que genera.
 
 # COMMAND ----------
 

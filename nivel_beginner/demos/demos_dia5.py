@@ -205,7 +205,7 @@ except Exception as e:
 
 # MAGIC %md
 # MAGIC ## 6. Genie
-# MAGIC Genie responde preguntas en lenguaje natural escribiendo SQL sobre las tablas que se le den. Funciona tan bien como lo bien que se le explique el negocio: qué tablas, qué significa cada palabra, alguna consulta de ejemplo y unas preguntas con su respuesta correcta para comprobar que acierta. Esta celda imprime lo que se copia en el espacio de Genie.
+# MAGIC Genie responde preguntas en lenguaje natural escribiendo SQL sobre las tablas que se le den. Funciona tan bien como lo bien que se le explique el negocio: qué tablas, qué significa cada palabra, alguna consulta de ejemplo y unas preguntas con su respuesta correcta para comprobar que acierta. Esta celda imprime lo que se copia en un Genie Agent, que hasta hace poco se llamaba Genie space.
 
 # COMMAND ----------
 

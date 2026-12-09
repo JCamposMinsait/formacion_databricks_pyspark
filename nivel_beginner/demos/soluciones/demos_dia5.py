@@ -252,7 +252,7 @@ except Exception as e:
 
 # MAGIC %md
 # MAGIC ## 6. Genie
-# MAGIC Genie responde preguntas en lenguaje natural escribiendo SQL sobre las tablas que se le den. Funciona tan bien como lo bien que se le explique el negocio: qué tablas, qué significa cada palabra, alguna consulta de ejemplo y unas preguntas con su respuesta correcta para comprobar que acierta. Esta celda imprime lo que se copia en el espacio de Genie.
+# MAGIC Genie responde preguntas en lenguaje natural escribiendo SQL sobre las tablas que se le den. Funciona tan bien como lo bien que se le explique el negocio: qué tablas, qué significa cada palabra, alguna consulta de ejemplo y unas preguntas con su respuesta correcta para comprobar que acierta. Esta celda imprime lo que se copia en un Genie Agent, que hasta hace poco se llamaba Genie space.
 
 # COMMAND ----------
 
@@ -291,3 +291,6 @@ for pregunta, sql in BENCHMARKS:
 # Las instrucciones traducen el vocabulario del negocio a columnas: si alguien pregunta por "producción", Genie sabe
 # que es energia_mwh. La consulta de ejemplo le enseña una pregunta difícil resuelta. Los benchmarks son preguntas con
 # la respuesta correcta: Genie las responde y compara, y así se sabe si un cambio en las instrucciones mejora o empeora.
+# En la interfaz: Genie Agents, New, las tablas y Create. Se abre Genie Code a la derecha, que va preguntando: se cierra
+# y se rellena a mano para que se vea dónde va cada cosa. Instrucciones en Configure > Instructions, la consulta de
+# ejemplo en Configure > Examples y los benchmarks en la pestaña Benchmark. Las preguntas, en Chat.

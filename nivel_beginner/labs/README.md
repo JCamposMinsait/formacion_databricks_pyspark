@@ -18,7 +18,7 @@ Cada lab tiene dos versiones:
 - **Día 2:** nada obligatorio. Es práctica sobre la Bronze.
 - **Día 3:** el maestro `silver_dim_turbina`, `silver_telemetria`, `silver_cuarentena` y las Gold `gold_kpi_turbina_dia` y `gold_kpi_parque_dia`.
 - **Día 4:** `bronze_telemetria_stream`, el pipeline (en el esquema `eolica_<usuario>_pipeline`) y el job.
-- **Día 5:** el proyecto en GitHub, con su paquete, sus wheels en `landing/wheels` y el job del bundle, que crea `silver_potencia_mw`. Además, permisos, un dashboard y un Genie space sobre la Gold.
+- **Día 5:** el proyecto en GitHub, con su paquete, sus wheels en `landing/wheels` y el job del bundle, que crea `silver_potencia_mw`. Además, permisos, un dashboard y un Genie Agent sobre la Gold.
 
 Si alguien se pierde un día, `00_setup/ponerse_al_dia` le crea lo que le falte eligiendo el día en el que empieza.
 
