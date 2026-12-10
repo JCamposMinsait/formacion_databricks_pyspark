@@ -33,9 +33,9 @@ LAB = {
     "4": {"tablas": ["reto_gold_minuto", "reto_bronze_copia", "reto_bronze_rescue", "bronze_telemetria_stream",
                      "job_alertas_temperatura", "job_historico"],
           "rutas": [RUTA_CHECKPOINT, RUTA_SCHEMAS]},
-    "5": {"tablas": ["resumen_potencia", "silver_potencia_mw", "gold_parques", "gold_ubicacion_parques", "permisos_operador"],
+    "5": {"tablas": ["resumen_potencia", "silver_potencia_mw", "gold_ubicacion_parques"],
           "rutas": [f"{RUTA_VOL}/wheels"],
-          "funciones": ["rf_operador", "cm_coordenada"]},
+          "funciones": ["cm_coordenada"]},
 }
 
 A_MANO = {

@@ -142,10 +142,11 @@ INSTRUCCIONES
 
 # MAGIC %md
 # MAGIC ## Retos
-# MAGIC Van de menos a más. Del 3 al 5 van seguidos.
+# MAGIC Van de menos a más.
 # MAGIC
 # MAGIC 1. Da a `account users` lectura sobre todo tu esquema de una vez, con `GRANT SELECT ON SCHEMA`. Mira con `SHOW GRANTS` el esquema y una de sus tablas. ¿De dónde le viene el permiso a la tabla? Después quítalo.
 # MAGIC 2. Añade al dashboard un contador con la energía total del último día y un gráfico de líneas con el factor de capacidad medio de cada parque por día.
-# MAGIC 3. Un filtro de filas. Crea una tabla de permisos `permisos_operador` (usuario, operador) y una función que solo deje ver los parques de tus operadores. Aplícala a una copia de `gold_kpi_parque_dia` con el operador de cada parque. La función devuelve verdadero o falso para cada fila y se aplica con `ALTER TABLE ... SET ROW FILTER función ON (columna)`.
-# MAGIC 4. Una máscara que redondee las coordenadas de los parques salvo para quien tenga permiso. Se aplica con `ALTER TABLE ... ALTER COLUMN lat SET MASK función`.
-# MAGIC 5. Con el filtro puesto, pregúntale a Genie por *Costa da Morte* sobre esa tabla. ¿Por qué no sale nada?
+# MAGIC 3. Una máscara de columna, con ayuda de Genie Code, el asistente del notebook. La máscara es una función que decide qué valor ve cada uno en una columna.
+# MAGIC    - Crea una tabla con las coordenadas de los parques: `df_parques().select("park_id", "nombre", "lat", "lon").write.saveAsTable(t("gold_ubicacion_parques"))`.
+# MAGIC    - Pídele a Genie Code una función SQL que devuelva la coordenada redondeada a un decimal salvo para un usuario concreto, comparando con `current_user()`, y que la aplique a `lat` y `lon` con `ALTER TABLE ... ALTER COLUMN lat SET MASK función`. Dale el nombre completo de la tabla, el que escribe `t("gold_ubicacion_parques")`.
+# MAGIC    - Revisa lo que te propone antes de ejecutarlo. Con un correo que no sea el tuyo deberías ver las coordenadas redondeadas, y con el tuyo, las exactas.
