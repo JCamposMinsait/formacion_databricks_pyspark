@@ -197,7 +197,24 @@ display(spark.table(t("silver_telemetria_final")).limit(5))
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC Con eso ya se pueden calcular los KPIs de cada turbina y día. La energía es la suma de la de cada minuto. El factor de capacidad compara lo producido con lo que habría dado la turbina a plena potencia todo el día. La disponibilidad mide cuánto produjo cuando había viento.
+# MAGIC Con eso ya se pueden calcular los KPIs de cada turbina y día.
+# MAGIC
+# MAGIC | KPI | Cálculo | Para qué |
+# MAGIC |---|---|---|
+# MAGIC | Energía (MWh) | Suma de la potencia de cada minuto / 60 / 1000 | Es lo que se factura |
+# MAGIC | Factor de capacidad | Energía / (potencia nominal x 24 h) | Aprovechamiento de la turbina |
+# MAGIC | Disponibilidad | Minutos produciendo / minutos con viento operable | Fiabilidad técnica |
+# MAGIC | Rendimiento | Potencia real / potencia teórica | Detectar degradación |
+# MAGIC
+# MAGIC La potencia viene en kW y hay una lectura por minuto, que es 1/60 de hora. Por eso cada minuto aporta potencia / 60 kWh, y entre 1000 se pasa a MWh.
+# MAGIC
+# MAGIC El factor de capacidad compara lo producido con lo que habría dado la turbina a plena potencia las 24 horas. Un 0,35 es el 35 % de su máximo. En eólica lo normal está entre 0,25 y 0,40, porque no siempre sopla.
+# MAGIC
+# MAGIC La disponibilidad solo mira los minutos con viento entre 3 y 25 m/s. Por debajo de 3 la turbina no arranca y desde 25 se para por seguridad. Si había viento y no produjo, algo falla.
+# MAGIC
+# MAGIC El rendimiento compara lo que dio la turbina con lo que debería dar ese viento según el tamaño del rotor. Si se queda por debajo de 0,8 de forma sostenida, hay que revisarla.
+# MAGIC
+# MAGIC Cada KPI lleva su definición en el comentario de la columna (paso 7). Genie y Power BI los leerán el viernes.
 
 # COMMAND ----------
 
