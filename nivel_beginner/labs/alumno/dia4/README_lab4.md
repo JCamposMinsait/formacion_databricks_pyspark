@@ -1,6 +1,6 @@
 # Lab 4c · El pipeline declarativo (~45 min)
 
-Es el mismo flujo del lab 4b, pero montado como pipeline. Tiene una Bronze con Auto Loader, una Silver con reglas de calidad y una Gold por turbina y minuto. El código está en `lab4c_pipeline.py` y no hay que tocarlo hasta el último reto. El pipeline se crea y se ejecuta desde la interfaz.
+Es el mismo flujo del lab 4b, pero montado como pipeline. Tiene una Bronze con Auto Loader, dos Silver y una Gold. La primera Silver aplica las reglas de calidad y la segunda pasa a una fila por turbina y minuto con una columna por señal, como en el lab 3. La Gold saca los KPIs por turbina y día. El código está en `lab4c_pipeline.py` y no hay que tocarlo hasta el último reto. El pipeline se crea y se ejecuta desde la interfaz.
 
 Necesitas el simulador en marcha y la tabla `silver_dim_turbina` del lab 3. Si no la tienes, ejecuta `00_setup/ponerse_al_dia` eligiendo el día 4.
 
@@ -14,7 +14,7 @@ Necesitas el simulador en marcha y la tabla `silver_dim_turbina` del lab 3. Si n
 5. Cómputo: **Serverless**. Modo: **Triggered**.
 
 ## 2 · Ejecutar y mirar
-1. **Start**. Se dibuja el grafo con las tres tablas y sus dependencias, que el motor deduce solo.
+1. **Start**. Se dibuja el grafo con las cuatro tablas y sus dependencias, que el motor deduce solo.
 2. Pincha en `silver_telemetria`. En la pestaña de calidad salen las filas que han cumplido cada regla y las que se han descartado.
 3. Vuelve a lanzarlo con el simulador en marcha: solo se procesa lo nuevo.
 

@@ -45,12 +45,22 @@ def silver_telemetria():
             .select("turbine_id", "park_id", "ts", "signal", "value", "quality"))
 
 
-# ---------------------------------------------------------------- GOLD: una fila por turbina y minuto, con su parque
-@dp.materialized_view(name="gold_turbina_minuto", comment="Una fila por turbina y minuto, con una columna por señal")
-def gold_turbina_minuto():
+# ---------------------------------------------------------------- SILVER: una fila por turbina y minuto, con su parque
+@dp.materialized_view(name="silver_telemetria_wide", comment="Una fila por turbina y minuto, con una columna por señal")
+def silver_telemetria_wide():
     maestro = spark.read.table(TABLA_MAESTRO).select("turbine_id", "parque", "modelo")
     return (spark.read.table("silver_telemetria")
             .groupBy("turbine_id", F.date_trunc("minute", "ts").alias("minuto"))
             .pivot("signal", ["wind_speed", "power_kw", "rotor_rpm", "temp_gearbox_c", "vibration_mm_s"])
             .agg(F.avg("value"))
             .join(maestro, "turbine_id", "left"))
+
+
+# ---------------------------------------------------------------- GOLD: KPIs por turbina y día
+@dp.materialized_view(name="gold_kpi_turbina_dia", comment="KPIs diarios por aerogenerador: energía, viento medio y temperatura máxima")
+def gold_kpi_turbina_dia():
+    return (spark.read.table("silver_telemetria_wide")
+            .groupBy(F.to_date("minuto").alias("fecha"), "turbine_id", "parque", "modelo")
+            .agg(F.round(F.sum("power_kw") / 60 / 1000, 3).alias("energia_mwh"),
+                 F.round(F.avg("wind_speed"), 2).alias("viento_medio"),
+                 F.round(F.max("temp_gearbox_c"), 1).alias("temp_gearbox_max")))
